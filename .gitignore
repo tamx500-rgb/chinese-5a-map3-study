@@ -1,0 +1,26 @@
+# Agent Sprite Forge clone (already installed to ~/.agents/skills)
+agent-sprite-forge/
+
+# Local secrets & Cloudflare Wrangler state
+.dev.vars
+.env
+.env.*
+.wrangler/
+node_modules/
+
+# Intermediate pixel build outputs
+assets_build/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Playwright / QA screenshots
+QA/
+*.log

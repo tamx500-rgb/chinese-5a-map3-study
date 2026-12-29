@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>教師查詢與班級統計｜學習地圖三：議論文思辨探索站</title>
+  <style>
+    :root {
+      --bg: #f4efe3;
+      --paper: #fffdf7;
+      --paper-warm: #f7efda;
+      --ink: #2b1e16;
+      --ink-soft: #5c4636;
+      --teal: #0f766e;
+      --teal-dark: #0a524c;
+      --teal-soft: #ccfbf1;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      --font-mono: "Courier New", ui-monospace, monospace;
+      --target-size: 44px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--bg);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    .container {
+      width: min(100%, 1040px);
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 1.25rem;
+      margin-bottom: 1.15rem;
+    }
+
+    header.page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3vw, 1.65rem);
+      line-height: 1.3;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.18rem;
+    }
+
+    .sub {
+      margin: 0.15rem 0 0;
+      color: var(--ink-soft);
+      font-size: 0.92rem;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: 1rem;
+      min-block-size: var(--target-size);
+    }
+
+    button {
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 0.5rem 0.95rem;
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    button.primary {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: var(--teal-dark);
+    }
+
+    button.amber {
+      background: var(--amber);
+      color: #ffffff;
+    }
+
+    button.active-tab {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    :where(a:any-link, button, input, [tabindex="0"]):focus-visible {
+      outline: 4px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    input[type="password"] {
+      border: 3px solid var(--ink);
+      padding: 0.45rem 0.75rem;
+      width: min(100%, 240px);
+      background: #ffffff;
+    }
+
+    .pin-form {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.75rem;
+    }
+
+    .error-msg {
+      color: var(--red);
+      font-weight: 700;
+      margin: 0.6rem 0 0;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border: 2px solid var(--ink);
+      background: var(--amber-light);
+    }
+
+    .pill.online {
+      background: var(--teal-soft);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .stat-box {
+      border: 3px solid var(--ink);
+      background: var(--paper-warm);
+      padding: 0.85rem;
+      text-align: center;
+    }
+
+    .stat-box .label {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .stat-box .value {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 900;
+      display: block;
+      margin-top: 0.15rem;
+    }
+
+    /* 投影模式榮譽榜 */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .podium-item {
+      border: 3px solid var(--ink);
+      background: #ffffff;
+      padding: 1rem 0.75rem;
+      text-align: center;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .podium-item.rank-1 {
+      background: #fef9c3;
+    }
+
+    .podium-rank {
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--amber);
+    }
+
+    .podium-seat {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 0.2rem 0;
+    }
+
+    .podium-score {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+    }
+
+    .missing-chips {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .missing-chip {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border: 2px solid var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .hard-list {
+      display: grid;
+      gap: 0.65rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .hard-item {
+      border: 3px solid var(--ink);
+      background: var(--amber-light);
+      padding: 0.7rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .hard-rate {
+      font-family: var(--font-mono);
+      font-weight: 900;
+      color: var(--red);
+      font-size: 1.05rem;
+    }
+
+    /* 響應式資料表（Modern Web Guidance: responsive-table） */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 75vh);
+      container-type: inline-size;
+      border: 3px solid var(--ink);
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      --label-1: "名次";
+      --label-2: "座號";
+      --label-3: "最高分";
+      --label-4: "首次分";
+      --label-5: "一次答對";
+      --label-6: "耗時";
+      --label-7: "次數";
+      --label-8: "狀態提醒";
+    }
+
+    caption {
+      text-align: left;
+      font-weight: 800;
+      padding: 0.65rem 0.85rem;
+      background: var(--paper-warm);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    th, td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid #d6cbb5;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: #fffdf7;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      z-index: 1;
+    }
+
+    tbody tr:nth-child(even) th,
+    tbody tr:nth-child(even) td {
+      background: #f9f5eb;
+    }
+
+    .flag-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.1rem 0.45rem;
+      border: 2px solid var(--amber);
+      background: var(--amber-light);
+      color: var(--ink);
+      margin-right: 0.25rem;
+    }
+
+    .flag-badge.fast {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    @container (inline-size < 600px) {
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+      thead {
+        display: none;
+      }
+      tr {
+        margin: 0.75rem;
+        border: 2px solid var(--ink);
+        background: #ffffff;
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--paper-warm);
+        border-bottom: 2px solid var(--ink);
+      }
+      td {
+        white-space: normal;
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      td:nth-child(2)::before { content: var(--label-2) "："; font-weight: 800; }
+      td:nth-child(3)::before { content: var(--label-3) "："; font-weight: 800; }
+      td:nth-child(4)::before { content: var(--label-4) "："; font-weight: 800; }
+      td:nth-child(5)::before { content: var(--label-5) "："; font-weight: 800; }
+      td:nth-child(6)::before { content: var(--label-6) "："; font-weight: 800; }
+      td:nth-child(7)::before { content: var(--label-7) "："; font-weight: 800; }
+      td:nth-child(8)::before { content: var(--label-8) "："; font-weight: 800; }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <h1>學習地圖三・教師查詢與排名看板</h1>
+        <p class="sub">僅顯示兩碼座號（01～30），不含姓名或個資｜依「最高分」優先排列</p>
+      </div>
+      <span id="source-pill" class="pill">本機測試模式</span>
+    </header>
+
+    <main>
+      <!-- 口令驗證區 -->
+      <section id="auth-panel" class="card" aria-labelledby="auth-title">
+        <h2 id="auth-title">請輸入教師查詢口令</h2>
+        <p style="margin:0; color:var(--ink-soft);">保護學生完整成績不外露；連線雲端資料庫時，口令將由 Cloudflare Worker 後端驗證。</p>
+        <form id="pin-form" class="pin-form">
+          <label for="pin-input" style="font-weight:700;">教師口令：</label>
+          <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" required placeholder="請輸入教師口令">
+          <button type="submit" class="primary">進入查詢看板</button>
+        </form>
+        <p id="auth-error" class="error-msg" role="alert" hidden></p>
+      </section>
+
+      <!-- 主看板區 -->
+      <section id="dashboard" class="hidden" aria-label="班級成績統計看板">
+        <div class="toolbar">
+          <div class="toolbar-group" role="tablist" aria-label="顯示模式切換">
+            <button type="button" id="tab-projection" role="tab" aria-selected="true" class="active-tab">教室投影模式（前 5 名）</button>
+            <button type="button" id="tab-mentor" role="tab" aria-selected="false">導師檢視模式（完整排名）</button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="btn-refresh" class="primary">重新整理</button>
+            <button type="button" id="btn-export-csv">匯出 CSV</button>
+            <button type="button" id="btn-seed-demo" class="amber hidden">產生模擬班級資料</button>
+            <button type="button" id="btn-clear-demo" class="hidden">清除本機紀錄</button>
+          </div>
+        </div>
+
+        <p id="updated-text" style="margin:0 0 0.75rem; font-size:0.9rem; color:var(--ink-soft);" aria-live="polite"></p>
+
+        <!-- 總覽卡片 -->
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="label">已完成人數</span>
+            <span id="stat-participants" class="value">0 / 30</span>
+          </div>
+          <div class="stat-box">
+            <span class="label">最高分平均</span>
+            <span id="stat-avg-best" class="value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="label">金牌（90 分以上）</span>
+            <span id="stat-gold" class="value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="label">銀牌（80～89 分）</span>
+            <span id="stat-silver" class="value">0</span>
+          </div>
+        </div>
+
+        <!-- 投影模式（預設） -->
+        <div id="panel-projection" class="card" role="tabpanel" aria-labelledby="tab-projection">
+          <h2>達標榮譽榜（前 5 名）</h2>
+          <p style="margin:0 0 0.85rem; color:var(--ink-soft);">投影給全班看時，僅顯示前 5 名與達標等級人數，維護每一位同學的學習信心。</p>
+          <div id="podium-grid" class="podium-grid"></div>
+        </div>
+
+        <!-- 導師檢視模式 -->
+        <div id="panel-mentor" class="hidden" role="tabpanel" aria-labelledby="tab-mentor">
+          <div class="card">
+            <h2>尚未完成作答的座號</h2>
+            <div id="missing-chips" class="missing-chips"></div>
+          </div>
+
+          <div class="card">
+            <h2>錯題率最高前三名（講評重點）</h2>
+            <ul id="hard-list" class="hard-list"></ul>
+          </div>
+
+          <div class="card">
+            <h2>完整班級排名（最高分優先）</h2>
+            <p style="margin:0 0 0.75rem; font-size:0.9rem; color:var(--ink-soft);">排序規則：最高分降冪 → 一次答對數降冪 → 最短耗時升冪。同座號出現不同裝置會標記「跨裝置」提醒。</p>
+            <div tabindex="0" role="region" aria-labelledby="rank-table-caption" class="table-wrapper">
+              <table>
+                <caption id="rank-table-caption">01～30 號學習評量排名表</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">名次</th>
+                    <th scope="col">座號</th>
+                    <th scope="col">最高分</th>
+                    <th scope="col">首次分</th>
+                    <th scope="col">一次答對</th>
+                    <th scope="col">耗時</th>
+                    <th scope="col">次數</th>
+                    <th scope="col">狀態提醒</th>
+                  </tr>
+                </thead>
+                <tbody id="rank-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="data/questions-data.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var cfg = window.__QUIZ_CONFIG || {};
+      var quizData = window.__QUIZ_DATA || { questions: [] };
+      var configuredBase = String(cfg.apiBase || '').trim().replace(/\/+$/, '');
+      var API_BASE = configuredBase || (window.location.protocol !== 'file:' ? '/api' : '');
+      var UNIT_ID = String(cfg.unitId || 'u3-map3-argument');
+      var MAX_SEAT = Number(cfg.maxSeat || 30);
+      var DEMO_PIN = String(cfg.demoPin || '11503');
+      var LOCAL_RECORDS_KEY = 'map3_local_records_v1_' + UNIT_ID;
+
+      var activePin = '';
+      var latestData = null;
+
+      var sourcePill = document.getElementById('source-pill');
+      var authPanel = document.getElementById('auth-panel');
+      var pinForm = document.getElementById('pin-form');
+      var pinInput = document.getElementById('pin-input');
+      var authError = document.getElementById('auth-error');
+      var dashboard = document.getElementById('dashboard');
+
+      var tabProjection = document.getElementById('tab-projection');
+      var tabMentor = document.getElementById('tab-mentor');
+      var panelProjection = document.getElementById('panel-projection');
+      var panelMentor = document.getElementById('panel-mentor');
+
+      var btnRefresh = document.getElementById('btn-refresh');
+      var btnExportCsv = document.getElementById('btn-export-csv');
+      var btnSeedDemo = document.getElementById('btn-seed-demo');
+      var btnClearDemo = document.getElementById('btn-clear-demo');
+      var updatedText = document.getElementById('updated-text');
+
+      var statParticipants = document.getElementById('stat-participants');
+      var statAvgBest = document.getElementById('stat-avg-best');
+      var statGold = document.getElementById('stat-gold');
+      var statSilver = document.getElementById('stat-silver');
+      var podiumGrid = document.getElementById('podium-grid');
+      var missingChips = document.getElementById('missing-chips');
+      var hardList = document.getElementById('hard-list');
+      var rankTbody = document.getElementById('rank-tbody');
+
+      if (API_BASE) {
+        sourcePill.textContent = 'Cloudflare D1 連線';
+        sourcePill.classList.add('online');
+      } else {
+        sourcePill.textContent = '本機測試模式';
+        btnSeedDemo.classList.remove('hidden');
+        btnClearDemo.classList.remove('hidden');
+      }
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function aggregateLocalRecords() {
+        var raw = [];
+        try {
+          raw = JSON.parse(localStorage.getItem(LOCAL_RECORDS_KEY) || '[]');
+        } catch (_) {
+          raw = [];
+        }
+        if (!Array.isArray(raw)) raw = [];
+        raw.sort(function (a, b) {
+          return String(a.submittedAt || '').localeCompare(String(b.submittedAt || ''));
+        });
+
+        var qStats = {};
+        (quizData.questions || []).forEach(function (q) {
+          qStats[q.id] = { id: q.id, title: q.title, concept: q.concept, total: 0, wrong: 0 };
+        });
+
+        var bySeat = {};
+        raw.forEach(function (rec) {
+          var seat = String(rec.seatNo || '');
+          if (!seat) return;
+          if (!bySeat[seat]) {
+            bySeat[seat] = {
+              seatNo: seat,
+              firstScore: Number(rec.score) || 0,
+              bestScore: Number(rec.score) || 0,
+              bestFirstTry: Number(rec.firstTryCorrect || rec.correctCount) || 0,
+              bestDuration: Number(rec.durationSec) || 0,
+              attempts: 0,
+              devices: {},
+              fastFlag: false
+            };
+          }
+          var st = bySeat[seat];
+          st.attempts += 1;
+          if (rec.deviceId) st.devices[rec.deviceId] = true;
+          if ((Number(rec.durationSec) || 0) < 45) st.fastFlag = true;
+          var score = Number(rec.score) || 0;
+          var ft = Number(rec.firstTryCorrect || rec.correctCount) || 0;
+          var dur = Number(rec.durationSec) || 0;
+          if (score > st.bestScore || (score === st.bestScore && ft > st.bestFirstTry) || (score === st.bestScore && ft === st.bestFirstTry && dur < st.bestDuration)) {
+            st.bestScore = score;
+            st.bestFirstTry = ft;
+            st.bestDuration = dur;
+          }
+          (rec.answers || []).forEach(function (ans) {
+            var qs = qStats[Number(ans.qid)];
+            if (qs) {
+              qs.total += 1;
+              if (!ans.correct) qs.wrong += 1;
+            }
+          });
+        });
+
+        var rankings = [];
+        var bestSum = 0;
+        var goldCount = 0;
+        var silverCount = 0;
+        Object.keys(bySeat).forEach(function (seat) {
+          var st = bySeat[seat];
+          bestSum += st.bestScore;
+          if (st.bestScore >= 90) goldCount++;
+          else if (st.bestScore >= 80) silverCount++;
+          rankings.push({
+            seatNo: st.seatNo,
+            bestScore: st.bestScore,
+            firstScore: st.firstScore,
+            bestFirstTry: st.bestFirstTry,
+            bestDuration: st.bestDuration,
+            attempts: st.attempts,
+            multiDeviceFlag: Object.keys(st.devices).length > 1,
+            fastFlag: st.fastFlag
+          });
+        });
+
+        rankings.sort(function (a, b) {
+          if (b.bestScore !== a.bestScore) return b.bestScore - a.bestScore;
+          if (b.bestFirstTry !== a.bestFirstTry) return b.bestFirstTry - a.bestFirstTry;
+          return a.bestDuration - b.bestDuration;
+        });
+
+        rankings.forEach(function (r, idx) {
+          if (idx > 0 && r.bestScore === rankings[idx - 1].bestScore && r.bestFirstTry === rankings[idx - 1].bestFirstTry && r.bestDuration === rankings[idx - 1].bestDuration) {
+            r.rank = rankings[idx - 1].rank;
+          } else {
+            r.rank = idx + 1;
+          }
+        });
+
+        var missingSeats = [];
+        for (var s = 1; s <= MAX_SEAT; s++) {
+          var code = pad2(s);
+          if (!bySeat[code]) missingSeats.push(code);
+        }
+
+        var hardest = Object.keys(qStats).map(function (id) {
+          var q = qStats[id];
+          return {
+            id: q.id,
+            title: q.title,
+            concept: q.concept,
+            total: q.total,
+            wrong: q.wrong,
+            wrongRate: q.total > 0 ? Math.round((q.wrong / q.total) * 100) : 0
+          };
+        }).filter(function (item) {
+          return item.total > 0;
+        }).sort(function (a, b) {
+          if (b.wrongRate !== a.wrongRate) return b.wrongRate - a.wrongRate;
+          return b.wrong - a.wrong;
+        });
+
+        return {
+          ok: true,
+          updatedAt: new Date().toLocaleString('zh-TW', { hour12: false }),
+          maxSeat: MAX_SEAT,
+          summary: {
+            participants: rankings.length,
+            totalSubmissions: raw.length,
+            avgBestScore: rankings.length > 0 ? Math.round((bestSum / rankings.length) * 10) / 10 : 0,
+            goldCount: goldCount,
+            silverCount: silverCount
+          },
+          missingSeats: missingSeats,
+          rankings: rankings,
+          hardestQuestions: hardest.slice(0, 5)
+        };
+      }
+
+      function renderData(data) {
+        latestData = data;
+        updatedText.textContent = '最後更新：' + (data.updatedAt || '剛剛') + '（共 ' + (data.summary.totalSubmissions || 0) + ' 筆作答紀錄）';
+        statParticipants.textContent = data.summary.participants + ' / ' + (data.maxSeat || MAX_SEAT);
+        statAvgBest.textContent = String(data.summary.avgBestScore);
+        statGold.textContent = String(data.summary.goldCount);
+        statSilver.textContent = String(data.summary.silverCount);
+
+        // 前 5 名榮譽榜
+        podiumGrid.innerHTML = '';
+        var top5 = (data.rankings || []).slice(0, 5);
+        if (top5.length === 0) {
+          var emptyP = document.createElement('p');
+          emptyP.style.color = '#5c4636';
+          emptyP.textContent = API_BASE ? '目前尚無作答紀錄，學生交卷後請按「重新整理」。' : '目前本機沒有資料，可先去學生頁試玩，或按上方「產生模擬班級資料」。';
+          podiumGrid.appendChild(emptyP);
+        } else {
+          top5.forEach(function (r) {
+            var card = document.createElement('div');
+            card.className = 'podium-item' + (r.rank === 1 ? ' rank-1' : '');
+            var rk = document.createElement('div');
+            rk.className = 'podium-rank';
+            rk.textContent = '第 ' + r.rank + ' 名';
+            var seat = document.createElement('div');
+            seat.className = 'podium-seat';
+            seat.textContent = r.seatNo + ' 號';
+            var sc = document.createElement('div');
+            sc.className = 'podium-score';
+            sc.textContent = r.bestScore + ' 分';
+            card.appendChild(rk);
+            card.appendChild(seat);
+            card.appendChild(sc);
+            podiumGrid.appendChild(card);
+          });
+        }
+
+        // 未完成座號
+        missingChips.innerHTML = '';
+        if (!data.missingSeats || data.missingSeats.length === 0) {
+          missingChips.textContent = '全班 30 位都已完成！';
+        } else {
+          data.missingSeats.forEach(function (code) {
+            var chip = document.createElement('span');
+            chip.className = 'missing-chip';
+            chip.textContent = code + ' 號';
+            missingChips.appendChild(chip);
+          });
+        }
+
+        // 錯題率前三名
+        hardList.innerHTML = '';
+        var top3Hard = (data.hardestQuestions || []).slice(0, 3);
+        if (top3Hard.length === 0) {
+          var emptyH = document.createElement('li');
+          emptyH.textContent = '尚無足夠作答資料。';
+          hardList.appendChild(emptyH);
+        } else {
+          top3Hard.forEach(function (item) {
+            var li = document.createElement('li');
+            li.className = 'hard-item';
+            var left = document.createElement('span');
+            left.style.fontWeight = '700';
+            left.textContent = '第 ' + item.id + ' 題「' + item.title + '」— 概念：' + item.concept;
+            var right = document.createElement('span');
+            right.className = 'hard-rate';
+            right.textContent = '錯題率 ' + item.wrongRate + '%（' + item.wrong + '/' + item.total + '）';
+            li.appendChild(left);
+            li.appendChild(right);
+            hardList.appendChild(li);
+          });
+        }
+
+        // 完整表格
+        rankTbody.innerHTML = '';
+        (data.rankings || []).forEach(function (r) {
+          var tr = document.createElement('tr');
+          var th = document.createElement('th');
+          th.scope = 'row';
+          th.textContent = '第 ' + r.rank + ' 名';
+
+          var tdSeat = document.createElement('td');
+          tdSeat.style.fontFamily = 'var(--font-mono)';
+          tdSeat.style.fontWeight = '800';
+          tdSeat.textContent = r.seatNo + ' 號';
+
+          var tdBest = document.createElement('td');
+          tdBest.style.fontWeight = '800';
+          tdBest.textContent = r.bestScore + ' 分';
+
+          var tdFirst = document.createElement('td');
+          tdFirst.textContent = r.firstScore + ' 分';
+
+          var tdFT = document.createElement('td');
+          tdFT.textContent = r.bestFirstTry + ' / 15';
+
+          var tdDur = document.createElement('td');
+          tdDur.textContent = r.bestDuration + ' 秒';
+
+          var tdAtt = document.createElement('td');
+          tdAtt.textContent = r.attempts + ' 次';
+
+          var tdFlag = document.createElement('td');
+          if (r.multiDeviceFlag) {
+            var b1 = document.createElement('span');
+            b1.className = 'flag-badge';
+            b1.textContent = '⚠ 跨裝置';
+            tdFlag.appendChild(b1);
+          }
+          if (r.fastFlag) {
+            var b2 = document.createElement('span');
+            b2.className = 'flag-badge fast';
+            b2.textContent = '⚡ 過快';
+            tdFlag.appendChild(b2);
+          }
+          if (!r.multiDeviceFlag && !r.fastFlag) {
+            tdFlag.textContent = '正常';
+          }
+
+          tr.appendChild(th);
+          tr.appendChild(tdSeat);
+          tr.appendChild(tdBest);
+          tr.appendChild(tdFirst);
+          tr.appendChild(tdFT);
+          tr.appendChild(tdDur);
+          tr.appendChild(tdAtt);
+          tr.appendChild(tdFlag);
+          rankTbody.appendChild(tr);
+        });
+      }
+
+      function fetchLeaderboard(pin, fromLogin) {
+        authError.hidden = true;
+        if (!API_BASE) {
+          if (pin !== DEMO_PIN) {
+            authError.textContent = '口令不正確（本機測試預設口令為 11503）。';
+            authError.hidden = false;
+            return;
+          }
+          activePin = pin;
+          authPanel.classList.add('hidden');
+          dashboard.classList.remove('hidden');
+          renderData(aggregateLocalRecords());
+          return;
+        }
+
+        var url = API_BASE + '/leaderboard';
+        fetch(url, {
+          method: 'GET',
+          headers: { 'X-Teacher-Pin': pin }
+        })
+          .then(function (res) { return res.json(); })
+          .then(function (json) {
+            if (!json || !json.ok) {
+              throw new Error((json && json.error) || '驗證失敗');
+            }
+            activePin = pin;
+            authPanel.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+            renderData(json);
+          })
+          .catch(function (err) {
+            if (fromLogin) {
+              authError.textContent = String(err.message || '連線失敗');
+              authError.hidden = false;
+            } else {
+              updatedText.textContent = '更新失敗：' + String(err.message || '網路異常');
+            }
+          });
+      }
+
+      function switchTab(mode) {
+        var isProj = mode === 'projection';
+        tabProjection.classList.toggle('active-tab', isProj);
+        tabMentor.classList.toggle('active-tab', !isProj);
+        tabProjection.setAttribute('aria-selected', String(isProj));
+        tabMentor.setAttribute('aria-selected', String(!isProj));
+        panelProjection.classList.toggle('hidden', !isProj);
+        panelMentor.classList.toggle('hidden', isProj);
+      }
+
+      pinForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        fetchLeaderboard(pinInput.value.trim(), true);
+      });
+
+      tabProjection.addEventListener('click', function () { switchTab('projection'); });
+      tabMentor.addEventListener('click', function () { switchTab('mentor'); });
+
+      btnRefresh.addEventListener('click', function () {
+        if (activePin) fetchLeaderboard(activePin, false);
+      });
+
+      btnExportCsv.addEventListener('click', function () {
+        if (!latestData || !latestData.rankings) return;
+        var lines = ['名次,座號,最高分,首次分,首次答對題數,耗時秒數,作答次數,跨裝置標記,過快標記'];
+        latestData.rankings.forEach(function (r) {
+          lines.push([
+            r.rank,
+            "'" + r.seatNo,
+            r.bestScore,
+            r.firstScore,
+            r.bestFirstTry,
+            r.bestDuration,
+            r.attempts,
+            r.multiDeviceFlag ? '是' : '否',
+            r.fastFlag ? '是' : '否'
+          ].join(','));
+        });
+        var blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'map3-ranking.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+
+      btnSeedDemo.addEventListener('click', function () {
+        var qs = quizData.questions || [];
+        var samples = [
+          { seatNo: '03', correct: 15, dur: 145, dev: 'dev-a' },
+          { seatNo: '08', correct: 14, dur: 170, dev: 'dev-b' },
+          { seatNo: '12', correct: 14, dur: 185, dev: 'dev-c' },
+          { seatNo: '15', correct: 13, dur: 205, dev: 'dev-d' },
+          { seatNo: '01', correct: 13, dur: 220, dev: 'dev-e' },
+          { seatNo: '21', correct: 12, dur: 195, dev: 'dev-f' },
+          { seatNo: '07', correct: 11, dur: 165, dev: 'dev-g' },
+          { seatNo: '19', correct: 10, dur: 38, dev: 'dev-h' },
+          { seatNo: '08', correct: 15, dur: 150, dev: 'dev-b2' },
+          { seatNo: '26', correct: 9, dur: 240, dev: 'dev-i' }
+        ];
+        var list = samples.map(function (s, idx) {
+          var answers = qs.map(function (q, qi) {
+            var isWrong = qi >= s.correct;
+            return {
+              qid: q.id,
+              chosen: isWrong ? ((q.answerIndex + 1) % 4) : q.answerIndex,
+              correct: !isWrong,
+              ms: 6000
+            };
+          });
+          return {
+            submittedAt: '2026-12-29 10:0' + idx + ':00',
+            sessionId: 'demo-' + idx,
+            seatNo: s.seatNo,
+            score: Math.round((s.correct / qs.length) * 100),
+            correctCount: s.correct,
+            total: qs.length,
+            firstTryCorrect: s.correct,
+            durationSec: s.dur,
+            deviceId: s.dev,
+            answers: answers
+          };
+        });
+        localStorage.setItem(LOCAL_RECORDS_KEY, JSON.stringify(list));
+        renderData(aggregateLocalRecords());
+      });
+
+      btnClearDemo.addEventListener('click', function () {
+        localStorage.removeItem(LOCAL_RECORDS_KEY);
+        renderData(aggregateLocalRecords());
+      });
+    })();
+  </script>
+</body>
+</html>

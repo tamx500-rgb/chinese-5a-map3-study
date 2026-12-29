@@ -1,0 +1,60 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "study-stage",
+  "canvas": [48, 24],
+  "anchor_px": [24, 23],
+  "palette": {
+    "W": "#f6ecd2",
+    "w": "#e8d7b0",
+    "f": "#c9a473",
+    "F": "#a67c52",
+    "b": "#784c27",
+    "B": "#9a6334",
+    "k": "#2b1e16",
+    "g": "#2c5f4e",
+    "G": "#3b7a64",
+    "c": "#f8fafc",
+    "y": "#fbbf24",
+    "r": "#c2410c",
+    "a": "#2563eb",
+    "t": "#0d9488",
+    "p": "#d97706",
+    "s": "#65a30d"
+  },
+  "outline": {
+    "mode": "none"
+  },
+  "layers": [
+    {
+      "name": "bg",
+      "z": 1,
+      "origin": [0, 0],
+      "rows": [
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+        "WWWWbbbbbbbbbbbbbbbbbbbbbbWWWWWWWWWWWWWWWWWWWWWW",
+        "WWWWbGGGGGGGGGGGGGGGGGGGGbWWWWWWBBBBBBBBBBBBWWWW",
+        "WWWWbGGGGccGGcccGGccGGGGGbWWWWWWBrrBBaaBBttBWWWW",
+        "WWWWbGGgGGGGGGGGGGGGGGGGGbWWWWWWBrrBBaaBBttBWWWW",
+        "WWWWbGGGGcccGGccccGGccGGGbWWWWWWBBBBBBBBBBBBWWWW",
+        "WWWWbGGGGGGGGGGGGGGGGGGGGbWWWWWWBppBBssBByyBWWWW",
+        "WWWWbGGGGGGcccGGccGGGGGGGbWWWWWWBppBBssBByyBWWWW",
+        "WWWWbggggggggggggggggggggbWWWWWWBBBBBBBBBBBBWWWW",
+        "WWWWbbbbbbbBccBBByBbbbbbbbWWWWWWBaaBBrrBBppBWWWW",
+        "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwBaaBBrrBBppBwwww",
+        "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwBBBBBBBBBBBBwwww",
+        "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+        "wwwwBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBwwww",
+        "wwwwbbffffffffffffffffffffffffffffffffffffbbwwww",
+        "FFFFbbFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFbbFFFF",
+        "FFFFbbFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFbbFFFF",
+        "FFFFbbfffffBffBffBfffffffffffBffBffBffffffbbFFFF",
+        "FFFFbbffffffffffffffffffffffffffffffffffffbbFFFF",
+        "ffffffffffffffffffffffffffffffffffffffffffffffff",
+        "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+        "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    }
+  ]
+}

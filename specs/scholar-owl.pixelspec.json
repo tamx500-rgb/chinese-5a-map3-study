@@ -1,0 +1,98 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "scholar-owl",
+  "canvas": [24, 24],
+  "anchor_px": [12, 22],
+  "palette": {
+    "k": "#2b1e16",
+    "m": "#334155",
+    "M": "#64748b",
+    "g": "#d97706",
+    "G": "#fbbf24",
+    "b": "#8b5a2b",
+    "B": "#b07a45",
+    "d": "#653e1e",
+    "c": "#f6e4bc",
+    "C": "#fff8e7",
+    "w": "#ffffff",
+    "e": "#1e293b",
+    "r": "#e07a5f"
+  },
+  "outline": {
+    "mode": "solid",
+    "color": "k"
+  },
+  "poses": {
+    "cap": [
+      "......MMMMMM......",
+      "....MMmmmmmmMM....",
+      "..mmMMMMMMMMMMmm..",
+      "....mmmmmmmmmm...G",
+      "......mmmmmm.....g",
+      ".................g"
+    ],
+    "body_idle": [
+      "...bBBBBBBBBb...",
+      "..bBCCCCCCCCCb..",
+      ".bBCewCbbCewCBb.",
+      ".bBCeeCggCeeCBb.",
+      ".bBrCCCGGCCCrBb.",
+      "dbBCCCCCCCCCCBb.",
+      "dbbCCCCCCCCCCbbd",
+      "dbbbCCCCCCCCbbbd",
+      ".bbbccCcCcCcbbb.",
+      ".bbbbCCCCCCbbbb.",
+      "..bbbccCcCcbbb..",
+      "...bbbbbbbbbb...",
+      "....GGg..gGG...."
+    ],
+    "body_cheer": [
+      "...bBBBBBBBBb...",
+      "d.bBCCCCCCCCCb.d",
+      "dbBCwCCbbCCwCBbd",
+      "dbBCeeCggCeeCBbd",
+      ".bBrCCCGGCCCrBb.",
+      ".bBCCCCCCCCCCBb.",
+      ".bbbCCCCCCCCbbb.",
+      "..bbccCcCcCcbb..",
+      "..bbbCCCCCCbbb..",
+      "...bbccCcCcbb...",
+      "....bbbbbbbb....",
+      "....GGg..gGG...."
+    ]
+  },
+  "layers": [
+    {
+      "name": "body",
+      "z": 1,
+      "origin": [4, 8],
+      "rows": "body_idle"
+    },
+    {
+      "name": "cap",
+      "z": 2,
+      "origin": [3, 3],
+      "rows": "cap"
+    }
+  ],
+  "frames": [
+    {
+      "name": "idle",
+      "dx": 0,
+      "dy": 0,
+      "layers": {
+        "body": { "rows": "body_idle", "dx": 0, "dy": 0 },
+        "cap": { "rows": "cap", "dx": 0, "dy": 0 }
+      }
+    },
+    {
+      "name": "cheer",
+      "dx": 0,
+      "dy": 0,
+      "layers": {
+        "body": { "rows": "body_cheer", "dx": 0, "dy": -1 },
+        "cap": { "rows": "cap", "dx": 0, "dy": -1 }
+      }
+    }
+  ]
+}

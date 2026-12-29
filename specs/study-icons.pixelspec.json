@@ -1,0 +1,92 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "study-icons",
+  "canvas": [16, 16],
+  "anchor_px": [8, 14],
+  "palette": {
+    "k": "#2b1e16",
+    "t": "#0f766e",
+    "T": "#2dd4bf",
+    "g": "#d97706",
+    "G": "#fbbf24",
+    "c": "#f59e0b",
+    "C": "#fde68a",
+    "w": "#fffbeb",
+    "s": "#94a3b8",
+    "S": "#e2e8f0",
+    "b": "#92400e",
+    "B": "#b45309",
+    "m": "#fef3c7",
+    "d": "#78350f"
+  },
+  "outline": {
+    "mode": "solid",
+    "color": "k"
+  },
+  "poses": {
+    "shield": [
+      "..GGGGGGGG..",
+      ".GTTTTTTTTG.",
+      ".GTttttttTG.",
+      ".GTttGGttTG.",
+      ".GTtGwwGtTG.",
+      ".GTttGGttTG.",
+      ".GTttttttTG.",
+      "..GTttttTG..",
+      "...GTttTG...",
+      "....GTTG....",
+      ".....GG....."
+    ],
+    "sword": [
+      "........SS..",
+      ".......SSs..",
+      "......SSs...",
+      ".....SSs....",
+      "....SSs.....",
+      "..GSSs......",
+      "...GGs......",
+      "..gGG.......",
+      ".gg.G.......",
+      "g..........."
+    ],
+    "cookie": [
+      "..BBBBBBBB..",
+      ".BBbBBBbBBB.",
+      ".BBBBBBBBBB.",
+      ".mmmmmmmmmm.",
+      ".wmmwmmwmmw.",
+      ".dddddddddd.",
+      ".BBBBBBBBBB.",
+      ".BBbBBBBbBB.",
+      "..BBBBBBBB.."
+    ]
+  },
+  "layers": [
+    {
+      "name": "icon",
+      "z": 1,
+      "origin": [2, 2],
+      "rows": "shield"
+    }
+  ],
+  "frames": [
+    {
+      "name": "shield",
+      "layers": {
+        "icon": { "rows": "shield", "dx": 0, "dy": 0 }
+      }
+    },
+    {
+      "name": "sword",
+      "layers": {
+        "icon": { "rows": "sword", "dx": 0, "dy": 1 }
+      }
+    },
+    {
+      "name": "cookie",
+      "layers": {
+        "icon": { "rows": "cookie", "dx": 0, "dy": 1 }
+      }
+    }
+  ]
+}
